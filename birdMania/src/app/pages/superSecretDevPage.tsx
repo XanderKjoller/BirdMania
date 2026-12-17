@@ -1,22 +1,15 @@
 import {Alert, Button, FlatList, Image, Modal, Pressable, Text, TextInput, View} from "react-native";
 import {styles} from "@/app/components/styleSheet";
-import {useCollection} from "react-firebase-hooks/firestore";
-import {collection} from "firebase/firestore";
-import {database} from "@/app/essentials/firebaseInit";
-import Map from "@/app/components/mapModule";
-import {useState} from "react";
+import {useContext, useState} from "react";
 import {Species} from "../CRUD/referenceObjects";
-import {uploadImage} from "@/app/CRUD/fireCRUD";
+import {uploadImage} from "@/app/CRUD/firebaseLayer";
 import * as ImagePicker from "expo-image-picker";
-import * as CRUD from "@/app/CRUD/fireCRUD";
+import * as CRUD from "@/app/CRUD/firebaseLayer";
+import {useSpecies} from "@/app/CRUD/collections"
 
 
 export function CreateRemovePage({navigation, route}: any) {
-
-    const [speciesDB] = useCollection(collection(database, "Species"))
-    const species = speciesDB?.docs.map(d => ({...d.data(), id: d.id})) ?? []
-    const [markerDB] = useCollection(collection(database, "Markers"))
-    const markers = markerDB?.docs.map(d => ({...d.data(), id: d.id})) ?? []
+    const species = useSpecies()
     const [createBirdModalVisible, setCreateBirdModalVisible] = useState(false)
     const [editBirdModalVisible, setEditBirdModalVisible] = useState(false)
     const [tempTitle, setTempTitle] = useState("")
@@ -42,7 +35,7 @@ export function CreateRemovePage({navigation, route}: any) {
     async function addFromTemp() {
         const title = tempTitle
         const description = tempDesc
-        const photo = await uploadImage(tempImage, String(Date.now) + ".jpg")
+        const photo = await uploadImage(tempImage, String(Date.now()) + ".jpg")
         const newSpecies: Species = {title, description, photo}
 
         await CRUD.addDocument(newSpecies, "Species")
@@ -52,6 +45,7 @@ export function CreateRemovePage({navigation, route}: any) {
 
 
     function toBirdEditor(bird: any) {
+        closeAllModal()
         navigation.navigate("BirdEditor", {transferredBird: bird})
     }
 
@@ -67,8 +61,8 @@ export function CreateRemovePage({navigation, route}: any) {
                     <View style={{marginTop: 12}}>
                         <Button title={"find a bird photo"} onPress={getGalleryImage}></Button>
                         {tempImage && <Image style={styles.previewImage} source={{uri: tempImage}}/>}
-                        <TextInput placeholder={"name o de bird"} onChangeText={setTempTitle}/>
-                        <TextInput placeholder={"A short description"} onChangeText={setTempDesc}/>
+                        <TextInput placeholder={"name o de bird"} onChangeText={setTempTitle} value={tempTitle}/>
+                        <TextInput placeholder={"A short description"} onChangeText={setTempDesc} value={tempDesc}/>
                         <Button title={"save de bird"} onPress={addFromTemp}></Button>
                     </View>
                 </View>

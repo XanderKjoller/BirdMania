@@ -1,8 +1,8 @@
 import {Button, TextInput, View, Image} from "react-native";
 import {styles} from "../components/styleSheet";
-import {useState} from "react";
+import {useContext, useState} from "react";
 import {Species} from "@/app/CRUD/referenceObjects";
-import {updateDocument, uploadImage, deleteDocument} from "@/app/CRUD/fireCRUD";
+import {updateDocument, uploadImage, deleteDocument, deletePhoto} from "@/app/CRUD/firebaseLayer";
 
 
 export function BirdEditorPage({navigation, route}: any) {
@@ -26,6 +26,7 @@ export function BirdEditorPage({navigation, route}: any) {
 
     async function deleteBird() {
         await deleteDocument(currentBird, "Species")
+        if (currentBird.photo) await deletePhoto(currentBird.photo)
         navigation.goBack()
     }
 

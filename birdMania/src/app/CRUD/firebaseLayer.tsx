@@ -1,12 +1,22 @@
 import {collection, addDoc, doc, deleteDoc, updateDoc} from 'firebase/firestore'
 import {database, storage} from '../essentials/firebaseInit'
-import {getDownloadURL, ref, uploadBytes} from "firebase/storage";
+import {deleteObject, getDownloadURL, ref, uploadBytes} from "firebase/storage";
 
 
 //CRUD function library
 
 async function deleteDocument(subject: any, path: string) {
     await deleteDoc(doc(database, path, subject.id))
+}
+
+async function deletePhoto(photo: string) {
+    const storageRef = ref(storage, photo)
+    deleteObject(storageRef).then(() => {
+        //proper delet
+    }).catch((error)=>
+    {
+        alert("photo deletion failed")
+    })
 }
 
 async function addDocument(object: any, path: string) {
@@ -17,6 +27,7 @@ async function addDocument(object: any, path: string) {
 async function updateDocument(oldSubject: any, path: string, subject: any) {
     await updateDoc(doc(database, path, oldSubject.id), subject)
 }
+
 
 async function uploadImage(uri: any, path: string) {
     let imgURL: string | null
@@ -40,5 +51,4 @@ function uriToBlob(uri: string): Promise<Blob> {
 }
 
 
-
-export {updateDocument, addDocument, deleteDocument, uploadImage}
+export {updateDocument, addDocument, deleteDocument, uploadImage, deletePhoto}

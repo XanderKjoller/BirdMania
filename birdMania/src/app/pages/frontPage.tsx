@@ -1,29 +1,24 @@
 import {View, Text, Button, Alert, Modal, Image, TextInput, FlatList, Pressable} from "react-native";
 import {styles} from "@/app/components/styleSheet";
 import Map from "@/app/components/mapModule" ;
-import * as CRUD from "@/app/CRUD/fireCRUD";
+import * as CRUD from "@/app/CRUD/firebaseLayer";
 import * as Location from "expo-location";
 import {MarkerData, Observation} from "@/app/CRUD/referenceObjects";
-import {useState} from "react";
+import {useContext, useEffect, useState} from "react";
 import * as ImagePicker from "expo-image-picker";
-import {useCollection} from "react-firebase-hooks/firestore";
-import {collection} from "firebase/firestore";
-import {database} from "@/app/essentials/firebaseInit";
-
+import {useMarkers, useSpecies} from "@/app/CRUD/collections";
+import Context from "@/app/essentials/contextProvider";
 
 export default function FrontPage() {
-    const [speciesDB] = useCollection(collection(database, "Species"))
-    const species = speciesDB?.docs.map(d => ({...d.data(), id: d.id})) ?? []
-    const [markerDB] = useCollection(collection(database, "Markers"))
-    const markers = markerDB?.docs.map(d => ({...d.data(), id: d.id})) ?? []
-
+    const userId = useContext(Context)
+    const species = useSpecies()
+    const markers = useMarkers()
     let [modalVisible, setModalVisible] = useState(false)
     const [modalMarkers, setModalMarkers] = useState<MarkerData[]>([])
     const [observationText, setObservationText] = useState()
     const [tempDesc, setTempDesc] = useState("")
     const [tempPhoto, setTempPhoto] = useState<string | null>(null)
     const [tempTitle, setTempTitle] = useState("")
-    const user = null
     const speciesId = null
     const [showSpeciesPickerModal, setSpeciesPickerModal] = useState(false)
     async function showPhotoRequestModal() {
@@ -32,13 +27,14 @@ export default function FrontPage() {
     const [tempSpeciesTitle, setTempSpeciesTitle] = useState("Pick a Species")
 
     async function addMarker() {
+        closeObservationModal()
         const id = String(Date.now())
         const title = tempTitle
         const photo = await CRUD.uploadImage(tempPhoto, `${id}.jpg`)
         const reviews: boolean[] = [];
         const description = tempDesc;
         const speciesId = tempSpeciesTitle;
-        const newObservation: Observation = {id, title, user, description, photo, speciesId, reviews}
+        const newObservation: Observation = {id, title, creatorId: userId, description, photo, speciesId, reviews}
         const observationLocation = await Location.getCurrentPositionAsync()
         const newMarker: MarkerData = {
             id,
@@ -50,8 +46,9 @@ export default function FrontPage() {
         Alert.alert("Saved Observation")
         closeObservationModal()
 
-
     }
+
+
 
     async function picFromCamera() {
         const result = await ImagePicker.requestCameraPermissionsAsync()

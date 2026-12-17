@@ -2,7 +2,13 @@
 import { initializeApp } from "firebase/app";
 import {getFirestore} from "firebase/firestore";
 import {getStorage} from "firebase/storage";
-// TODO: Add SDKs for Firebase products that you want to use
+import {getAuth, initializeAuth, signInWithEmailAndPassword} from "firebase/auth";
+import {Platform} from "react-native";
+
+// @ts-expect-error
+import {getReactNativePersistence} from 'firebase/auth'
+import reactNativeAsyncStorage from "@react-native-async-storage/async-storage";
+
 // https://firebase.google.com/docs/web/setup#available-libraries
 
 // Your web app's Firebase configuration
@@ -21,6 +27,13 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
+let auth : any
+if(Platform.OS === 'web')
+{
+    auth = getAuth(app)
+}else {
+    auth = initializeAuth(app, {persistence : getReactNativePersistence(reactNativeAsyncStorage)})
+}
 const database = getFirestore(app)
 const storage = getStorage(app)
-export{app, database, storage}
+export{app, database, storage, auth}

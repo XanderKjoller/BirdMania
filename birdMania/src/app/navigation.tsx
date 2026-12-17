@@ -5,25 +5,30 @@ import FrontPage from "@/app/pages/frontPage";
 import SpeciesOverview from "@/app/pages/speciesOverview";
 import {CreateRemovePage} from "@/app/pages/superSecretDevPage";
 import {BirdEditorPage} from "@/app/pages/birdEditor";
+import UserPage from "@/app/pages/userPage";
+import {ContextProvider} from "@/app/essentials/contextProvider";
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator();
 
-function Tabs(){
-    return (<Tab.Navigator >
+function Tabs() {
+    return (<Tab.Navigator>
         <Tab.Screen name={"frontPage"} component={FrontPage} options={{headerShown: false}}></Tab.Screen>
         <Tab.Screen name={"speciesPage"} component={SpeciesOverview} options={{headerShown: false}}></Tab.Screen>
         <Tab.Screen name={"devPage"} component={CreateRemovePage} options={{headerShown: false}}></Tab.Screen>
+        <Tab.Screen name={"userPage"} component={UserPage} options={{headerShown: false}}></Tab.Screen>
     </Tab.Navigator>)
 }
 
 export default function Navigation() {
     return (
-        <NavigationContainer>
-            <Stack.Navigator  initialRouteName="Tabs" >
-                <Stack.Screen name={"Tabs"} component={Tabs} options={{headerShown: false}}/>
-                <Stack.Screen name={"BirdEditor"} component={BirdEditorPage}/>
-            </Stack.Navigator>
-        </NavigationContainer>
+        <ContextProvider>
+            <NavigationContainer>
+                <Stack.Navigator initialRouteName="Tabs">
+                    <Stack.Screen name={"Tabs"} component={Tabs} options={{headerShown: false}}/>
+                    <Stack.Screen name={"BirdEditor"} component={BirdEditorPage}/>
+                </Stack.Navigator>
+            </NavigationContainer>
+        </ContextProvider>
     );
 }
