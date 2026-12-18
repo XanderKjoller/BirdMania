@@ -11,7 +11,7 @@ import Context from "@/app/essentials/contextProvider";
 import {SpeciesFlatListGrid} from "@/app/components/speciesFlatListGrid";
 
 export default function FrontPage() {
-    const userId = useContext(Context)
+    const {userId} = useContext(Context)
     const species = useSpecies()
     const markers = useMarkers()
     let [modalVisible, setModalVisible] = useState(false)

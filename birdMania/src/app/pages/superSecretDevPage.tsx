@@ -37,17 +37,17 @@ export function CreateRemovePage({navigation}: any) {
         const title = tempTitle
         const description = tempDesc
         const photo = await uploadImage(tempImage, String(Date.now()) + ".jpg")
+        closeAllModal()
         const newSpecies: Species = {title, description, photo}
-
         await CRUD.addDocument(newSpecies, "Species")
         Alert.alert("Saved Species")
-        closeAllModal()
     }
 
 
     function toBirdEditor(bird: any) {
         closeAllModal()
         navigation.navigate("BirdEditor", {transferredBird: bird})
+
     }
 
     return (

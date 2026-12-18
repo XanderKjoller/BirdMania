@@ -1,20 +1,30 @@
 import {styles} from "@/app/components/styleSheet";
-import {FlatList, Image, Pressable, Text, View} from "react-native";
+import {FlatList, Image, Pressable, Text, TextInput, View} from "react-native";
+import {useState} from "react";
+import {Species} from "@/app/CRUD/referenceObjects";
 
 
 export function SpeciesFlatListGrid(dataProp: any) {
     const species = dataProp.species
+    const [searchTerm, setSearchTerm] = useState<string>("")
+
+    function filterBySearch() {
+        return (species as Species[]).filter(
+            m => (m.title.includes(searchTerm))
+        )
+    }
 
 
     return (
         <View style={{flex: 1}}>
             <Text style={styles.bigText}>{dataProp.topper}</Text>
+            <TextInput placeholder={"Search for something "} onChangeText={setSearchTerm} style={styles.textInput}></TextInput>
             <FlatList
                 contentContainerStyle={styles.grid}
                 columnWrapperStyle={{justifyContent: "flex-start"}}
                 numColumns={3}
-                data={species}
-                keyExtractor={item => item.id}
+                data={filterBySearch()}
+                keyExtractor={item => item.title}
                 renderItem={({item}: any) =>
                     <Pressable onPress={() => dataProp.function(item)} style={styles.gridPiece}>
 
