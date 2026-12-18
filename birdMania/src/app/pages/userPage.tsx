@@ -40,7 +40,8 @@ export default function UserPage() {
             {userId &&
                 <View style={{alignSelf: "stretch", flex: 1}}>
                 <View style={styles.userCard}>
-                    <Text style={styles.smallertext}>Map of Your uploads</Text>
+                    { isUserMap && <Text style={styles.smallertext}>Map of Your Uploads</Text>}
+                    { !isUserMap && <Text style={styles.smallertext}>Map of Your Saved Sightings</Text>}
                     <Map markers={switchMarkers()} style={styles.userMap} showUserPos={false}/>
                     <Pressable style={styles.stretchButton} onPress={() => setIsUserMap(!isUserMap)}>
                         {isUserMap && <Text style={styles.buttonText}>Switch To Saved Observations</Text>}
