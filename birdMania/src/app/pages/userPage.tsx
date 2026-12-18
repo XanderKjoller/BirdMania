@@ -1,36 +1,58 @@
-import {Button, TextInput, View, Text} from "react-native";
+import {View, Text, Pressable} from "react-native";
 import {styles} from "../components/styleSheet";
 import * as authFunctions from "@/app/CRUD/authFunctions";
-import {auth} from  "@/app/essentials/firebaseInit";
+import {auth} from "@/app/essentials/firebaseInit";
 import {LoginModule} from "@/app/components/login";
-import {useContext} from "react";
+import {useContext, useState} from "react";
 import Context from "@/app/essentials/contextProvider";
-import {useMarkers} from "@/app/CRUD/collections";
-import {MarkerData, Observation} from "@/app/CRUD/referenceObjects";
+import {useMarkers, userMarkers} from "@/app/CRUD/collections";
+import {MarkerData} from "@/app/CRUD/referenceObjects";
 import Map from "@/app/components/mapModule" ;
 
 
 export default function UserPage() {
-    const userId = useContext(Context)
+    const {userId} = useContext(Context)
     const markers = useMarkers()
+    const currentUserMarkers = userMarkers(userId)
+    const [isUserMap, setIsUserMap] = useState(true)
 
-    function filterMarkersByUser()
-    {
+
+    function switchMarkers() {
+        if(isUserMap)
+        {
+            return filterMarkersByUser()
+        }else return (currentUserMarkers)
+
+    }
+    function filterMarkersByUser() {
         return (markers as MarkerData[]).filter(
-            m=> m.observation?.creatorId === userId
+            m => m.observation?.creatorId === userId
         )
     }
 
-    return (<View style={styles.container}>
-        <Text>HIIII</Text>
-        {!userId && <LoginModule/>}
-        {userId &&
-            <View>
-                <Map markers={filterMarkersByUser()} style={styles.littleMap}/>
-                <Text>{auth.currentUser.email}</Text>
-                <Button title={"sign out"} onPress={() => authFunctions.signOutOfApp()}/>
 
-            </View>
-        }
-    </View>)
+
+
+    return (
+        <View style={styles.userPage}>
+            {userId && <Text style={styles.smallertext}>{auth.currentUser?.email}'s Page</Text>}
+            {!userId && <LoginModule/>}
+            {userId &&
+                <View style={{alignSelf: "stretch", flex: 1}}>
+                <View style={styles.userCard}>
+                    <Text style={styles.smallertext}>Map of Your uploads</Text>
+                    <Map markers={switchMarkers()} style={styles.userMap} showUserPos={false}/>
+                    <Pressable style={styles.stretchButton} onPress={() => setIsUserMap(!isUserMap)}>
+                        {isUserMap && <Text style={styles.buttonText}>Switch To Saved Observations</Text>}
+                        {!isUserMap && <Text style={styles.buttonText}>Switch To Your Observations</Text>}
+                    </Pressable>
+                </View>
+                    <Pressable style={styles.stretchButtonButRed} onPress={() => authFunctions.signOutOfApp()}>
+                        <Text style={styles.buttonText}>Sign out</Text>
+                    </Pressable>
+                </View>
+
+            }
+
+        </View>)
 }

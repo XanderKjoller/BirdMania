@@ -1,6 +1,6 @@
 import {Button, TextInput, View, Image} from "react-native";
-import {styles} from "../components/styleSheet";
-import {useContext, useState} from "react";
+import {colours, styles} from "../components/styleSheet";
+import {useState} from "react";
 import {Species} from "@/app/CRUD/referenceObjects";
 import {updateDocument, uploadImage, deleteDocument, deletePhoto} from "@/app/CRUD/firebaseLayer";
 
@@ -31,19 +31,16 @@ export function BirdEditorPage({navigation, route}: any) {
     }
 
     return (
-        <View>
-            <View style={styles.fullScreenView}>
-                <View style={{marginTop: 12}}>
+                <View style={styles.birdEditor}>
                     {tempImage && <Image style={styles.previewImage} source={{uri: tempImage}}/>}
                     <TextInput value={tempTitle} style={styles.textInput}
                                onChangeText={contents => setTempTitle(contents)}></TextInput>
                     <TextInput value={tempDesc} style={styles.textInput}
+                               multiline
                                onChangeText={contents => setTempDesc(contents)}></TextInput>
                     {(tempDesc.length > 0 && tempTitle.length) &&
                         <Button title={"Save bird"} onPress={saveBird}></Button>}
-                    <Button color={"red"} title={"KILL BIRD"} onPress={deleteBird}/>
+                    <Button color={colours.betterRed} title={"KILL BIRD"} onPress={deleteBird}/>
                 </View>
-            </View>
-        </View>
     )
 }

@@ -6,17 +6,21 @@ import SpeciesOverview from "@/app/pages/speciesOverview";
 import {CreateRemovePage} from "@/app/pages/superSecretDevPage";
 import {BirdEditorPage} from "@/app/pages/birdEditor";
 import UserPage from "@/app/pages/userPage";
-import {ContextProvider} from "@/app/essentials/contextProvider";
+import Context, {ContextProvider} from "@/app/essentials/contextProvider";
+import {useContext} from "react";
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator();
 
 function Tabs() {
-    return (<Tab.Navigator>
-        <Tab.Screen name={"frontPage"} component={FrontPage} options={{headerShown: false}}></Tab.Screen>
+    const {adminStatus} = useContext(Context)
+    console.log(adminStatus)
+    return (<Tab.Navigator screenOptions={{
+    }}   >
+        <Tab.Screen name={"frontPage"} component={FrontPage} options={{ headerShown: false}}></Tab.Screen>
         <Tab.Screen name={"speciesPage"} component={SpeciesOverview} options={{headerShown: false}}></Tab.Screen>
-        <Tab.Screen name={"devPage"} component={CreateRemovePage} options={{headerShown: false}}></Tab.Screen>
         <Tab.Screen name={"userPage"} component={UserPage} options={{headerShown: false}}></Tab.Screen>
+        { adminStatus && <Tab.Screen name={"devPage"} component={CreateRemovePage} options={{headerShown: false}}></Tab.Screen>}
     </Tab.Navigator>)
 }
 

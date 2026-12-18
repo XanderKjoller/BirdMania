@@ -9,15 +9,17 @@ export function LoginModule(){
     const [enteredPassword, setEnteredPassword] = useState("")
 
     return (
-        <View style={styles.container}>
+        <View style={styles.loginPage}>
             <Text>Login</Text>
             <TextInput
+                style={styles.textInput}
                 placeholder={"email"}
                 onChangeText={newText => setEnteredEmail(newText)}
                 value={enteredEmail}
                 autoCapitalize={"none"}
             />
             <TextInput
+                style={styles.textInput}
                 secureTextEntry
                 placeholder={"passord"}
                 onChangeText={newText => setEnteredPassword(newText)}

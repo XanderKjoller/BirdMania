@@ -1,14 +1,15 @@
-import {Alert, Button, FlatList, Image, Modal, Pressable, Text, TextInput, View} from "react-native";
-import {styles} from "@/app/components/styleSheet";
-import {useContext, useState} from "react";
+import {Alert, Button, Image, Modal, Pressable, Text, TextInput, View} from "react-native";
+import {colours, styles} from "@/app/components/styleSheet";
+import {useState} from "react";
 import {Species} from "../CRUD/referenceObjects";
 import {uploadImage} from "@/app/CRUD/firebaseLayer";
 import * as ImagePicker from "expo-image-picker";
 import * as CRUD from "@/app/CRUD/firebaseLayer";
 import {useSpecies} from "@/app/CRUD/collections"
+import {SpeciesFlatListGrid} from "@/app/components/speciesFlatListGrid";
 
 
-export function CreateRemovePage({navigation, route}: any) {
+export function CreateRemovePage({navigation}: any) {
     const species = useSpecies()
     const [createBirdModalVisible, setCreateBirdModalVisible] = useState(false)
     const [editBirdModalVisible, setEditBirdModalVisible] = useState(false)
@@ -50,40 +51,36 @@ export function CreateRemovePage({navigation, route}: any) {
     }
 
     return (
-        <View style={styles.container}>
-            <Button title={"open bird builder"} onPress={() => setCreateBirdModalVisible(true)}/>
-            <Button title={"open bird editor"} onPress={() => setEditBirdModalVisible(true)}/>
+        <View style={styles.birdEditor}>
+            <Button color={colours.button} title={"open bird builder"} onPress={() => setCreateBirdModalVisible(true)}/>
+            <Button color={colours.button} title={"open bird editor"} onPress={() => setEditBirdModalVisible(true)}/>
 
             <Modal visible={createBirdModalVisible}
                    onRequestClose={() => closeAllModal()}
             >
-                <View style={styles.fullScreenView}>
-                    <View style={{marginTop: 12}}>
-                        <Button title={"find a bird photo"} onPress={getGalleryImage}></Button>
+                <Pressable style={styles.backdrop}>
+                    <Pressable style={styles.smallModal2}>
+                        <Button color={colours.button} title={"find a bird photo"} onPress={getGalleryImage}></Button>
                         {tempImage && <Image style={styles.previewImage} source={{uri: tempImage}}/>}
-                        <TextInput placeholder={"name o de bird"} onChangeText={setTempTitle} value={tempTitle}/>
-                        <TextInput placeholder={"A short description"} onChangeText={setTempDesc} value={tempDesc}/>
-                        <Button title={"save de bird"} onPress={addFromTemp}></Button>
-                    </View>
-                </View>
+                        <TextInput style={styles.textInput} placeholder={"name o de bird"} onChangeText={setTempTitle}
+                                   value={tempTitle}/>
+                        <TextInput style={styles.textInput} multiline placeholder={"A short description"}
+                                   onChangeText={setTempDesc} value={tempDesc}/>
+                        <Button color={colours.button} title={"save de bird"} onPress={addFromTemp}></Button>
+                        <Button color={colours.betterRed} title={"exit"} onPress={closeAllModal}></Button>
+                    </Pressable>
+                </Pressable>
             </Modal>
 
             <Modal visible={editBirdModalVisible}
                    onRequestClose={() => closeAllModal()}
-            > <View style={styles.container}>
-                <FlatList
-                    data={species}
-                    keyExtractor={item => item.id}
-                    renderItem={({item}: any) =>
-                        <View>
-                            <Pressable onPress={() => toBirdEditor(item)}>
-
-                                {item.photo && <Image source={{uri: item.photo}} style={{width: 100, height: 100}}/>}
-                                <Text>{item.title}</Text>
-                            </Pressable>
-                        </View>
-                    }
-                />
+            > <View style={styles.birdOverview}>
+                <SpeciesFlatListGrid function={toBirdEditor} species={species} topper={"Pick a bird to edit"}/>
+                <Pressable style={styles.stretchButtonButRed} onPress={closeAllModal}>
+                    <Text style={styles.buttonText}>
+                        Go back
+                    </Text>
+                </Pressable>
             </View>
             </Modal>
 

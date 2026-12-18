@@ -1,6 +1,6 @@
-import {createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword} from "firebase/auth";
+import {createUserWithEmailAndPassword, signInWithEmailAndPassword} from "firebase/auth";
 import {auth} from "@/app/essentials/firebaseInit";
-import {initializeAuth, signOut} from 'firebase/auth'
+import {signOut} from 'firebase/auth'
 
 
 async function login(email : string, password: string)
@@ -33,11 +33,7 @@ async function signOutOfApp()
     }
 }
 
-async function getCurrentAuth()
-{
-    return auth;
-}
 
 
 
-export {login, signUp, signOutOfApp, getCurrentAuth}
+export {login, signUp, signOutOfApp}

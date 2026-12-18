@@ -2,7 +2,7 @@
 import { initializeApp } from "firebase/app";
 import {getFirestore} from "firebase/firestore";
 import {getStorage} from "firebase/storage";
-import {getAuth, initializeAuth, signInWithEmailAndPassword} from "firebase/auth";
+import {getAuth, initializeAuth} from "firebase/auth";
 import {Platform} from "react-native";
 
 // @ts-expect-error

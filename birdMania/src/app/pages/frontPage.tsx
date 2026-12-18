@@ -1,40 +1,43 @@
-import {View, Text, Button, Alert, Modal, Image, TextInput, FlatList, Pressable} from "react-native";
-import {styles} from "@/app/components/styleSheet";
+import {View, Text, Button, Alert, Modal, Image, TextInput, Pressable} from "react-native";
+import {colours, styles} from "@/app/components/styleSheet";
 import Map from "@/app/components/mapModule" ;
 import * as CRUD from "@/app/CRUD/firebaseLayer";
 import * as Location from "expo-location";
 import {MarkerData, Observation} from "@/app/CRUD/referenceObjects";
-import {useContext, useEffect, useState} from "react";
+import {useContext, useState} from "react";
 import * as ImagePicker from "expo-image-picker";
 import {useMarkers, useSpecies} from "@/app/CRUD/collections";
 import Context from "@/app/essentials/contextProvider";
+import {SpeciesFlatListGrid} from "@/app/components/speciesFlatListGrid";
 
 export default function FrontPage() {
     const userId = useContext(Context)
     const species = useSpecies()
     const markers = useMarkers()
     let [modalVisible, setModalVisible] = useState(false)
-    const [modalMarkers, setModalMarkers] = useState<MarkerData[]>([])
-    const [observationText, setObservationText] = useState()
     const [tempDesc, setTempDesc] = useState("")
     const [tempPhoto, setTempPhoto] = useState<string | null>(null)
     const [tempTitle, setTempTitle] = useState("")
-    const speciesId = null
     const [showSpeciesPickerModal, setSpeciesPickerModal] = useState(false)
+
     async function showPhotoRequestModal() {
         setModalVisible(true)
     }
+
     const [tempSpeciesTitle, setTempSpeciesTitle] = useState("Pick a Species")
 
     async function addMarker() {
-        closeObservationModal()
         const id = String(Date.now())
-        const title = tempTitle
-        const photo = await CRUD.uploadImage(tempPhoto, `${id}.jpg`)
-        const reviews: boolean[] = [];
-        const description = tempDesc;
-        const speciesId = tempSpeciesTitle;
-        const newObservation: Observation = {id, title, creatorId: userId, description, photo, speciesId, reviews}
+        closeObservationModal()
+        const newObservation: Observation = {
+            id,
+            title: tempTitle,
+            creatorId: userId,
+            description: tempDesc,
+            photo: await CRUD.uploadImage(tempPhoto, `${id}.jpg`),
+            speciesId: tempSpeciesTitle,
+            uploadDate: Date.now()
+        }
         const observationLocation = await Location.getCurrentPositionAsync()
         const newMarker: MarkerData = {
             id,
@@ -49,7 +52,6 @@ export default function FrontPage() {
     }
 
 
-
     async function picFromCamera() {
         const result = await ImagePicker.requestCameraPermissionsAsync()
         if (!result.granted) {
@@ -62,7 +64,7 @@ export default function FrontPage() {
                     if (!response.canceled) {
                         setTempPhoto(response.assets[0].uri)
                     }
-                }).catch((error) => alert("another error"))
+                }).catch(() => alert("another error"))
         }
         closePhotoRequestModal()
     }
@@ -94,54 +96,53 @@ export default function FrontPage() {
 
     return (
         <View style={styles.container}>
-            <Map markers={markers} style={styles.map}/>
-            <Button onPress={showPhotoRequestModal} title={"Record Observation"}/>
-            <Modal visible={modalVisible} onRequestClose={() => closePhotoRequestModal()}
+            <Map markers={markers} style={styles.fullMap}/>
+            <Pressable style={styles.stretchButton} onPress={showPhotoRequestModal}>
+                <Text style={styles.buttonText}>Record Observation</Text>
+            </Pressable>
+            <Modal transparent={true} visible={modalVisible} onRequestClose={() => closePhotoRequestModal()}
+                   animationType="fade"
             >
-                <View style={styles.fullScreenView}>
-                    <Text style={styles.textInput}>Before anything else, we want a picture of what you saw</Text>
-                    <Button title={"Camera"} onPress={picFromCamera}/>
-                    <Button title={"Gallery"} onPress={getGalleryImage}/>
-                </View>
+                <Pressable style={styles.backdrop} onPress={closePhotoRequestModal}>
+                    <Pressable style={styles.smallModal2} onPress={() => {
+                    }}>
+                        <Text style={styles.bigText}>Upload a Picture</Text>
+                        <View style={styles.bigButtonContainer}>
+                            <Button title={"Camera"} color={colours.button} onPress={picFromCamera}/>
+                            <Button title={"Gallery"} color={colours.button} onPress={getGalleryImage}/>
+                        </View>
+                    </Pressable>
+                </Pressable>
             </Modal>
             <Modal visible={tempPhoto !== null}
+                   transparent={true}
                    onRequestClose={() => closeObservationModal()}
+                   animationType="fade"
             >
-                <View style={styles.fullScreenView}>
-                    <View style={{marginTop: 12}}>
-                        {tempPhoto && < Image source={{uri: tempPhoto}}/>}
-                        <Text>You're going to make an observation at your current position</Text>
-                        {tempPhoto && <Map markers={modalMarkers} style={styles.littleMap}/>}
+                <Pressable style={styles.backdrop} onPress={closeObservationModal} >
+                    <Pressable style={styles.smallModal2}>
+                        {tempPhoto && < Image source={{uri: tempPhoto}} style={styles.littleImage}/>}
                         <TextInput value={tempTitle} style={styles.textInput}
-                                   placeholder={"Write a title here for the people to remember"}
+                                   placeholder={"Write a title to remember"}
                                    onChangeText={contents => setTempTitle(contents)}></TextInput>
                         <TextInput value={tempDesc} style={styles.textInput}
+                                   multiline
                                    placeholder={"Write a note here for the people to see"}
                                    onChangeText={contents => setTempDesc(contents)}></TextInput>
 
-                        <Button onPress={() => setSpeciesPickerModal(true)} title={tempSpeciesTitle}></Button>
+                        <Button color={colours.button} onPress={() => setSpeciesPickerModal(true)} title={"Species: " + tempSpeciesTitle}></Button>
                         {(tempDesc.length > 0 && tempTitle.length) &&
                             <Button title={"save observation"} onPress={addMarker}></Button>}
-                    </View>
 
-                </View>
+                </Pressable>
+                </Pressable>
             </Modal>
 
-            <Modal visible={showSpeciesPickerModal} onRequestClose={() => setSpeciesPickerModal(false)}>
-                <View style={styles.fullScreenView}>
-                    <FlatList
-                        data={species}
-                        keyExtractor={item => item.id}
-                        renderItem={({item}: any) =>
-                            <View>
-                                <Pressable onPress={() => setChosenSpecies(item)} >
-
-                                    {item.photo && <Image source={{uri: item.photo}} style={{width: 100, height: 100}}/>}
-                                    <Text>{item.title}</Text>
-                                </Pressable>
-                            </View>
-                        }
-                    />
+            <Modal visible={showSpeciesPickerModal} onRequestClose={() => setSpeciesPickerModal(false)}
+                   animationType="fade"
+            >
+                <View style={styles.birdOverview}>
+                   <SpeciesFlatListGrid function={setChosenSpecies} species={species} topper={"Pick a Species"}/>
                 </View>
 
             </Modal>

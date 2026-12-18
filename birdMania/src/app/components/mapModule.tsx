@@ -1,18 +1,25 @@
-import {Alert, Button, Image, Modal, StyleSheet, Text, View} from "react-native";
+import {Alert, Button, Modal, Pressable, Text, View} from "react-native";
 import {MarkerData, Observation} from "@/app/CRUD/referenceObjects";
 import {useContext, useEffect, useRef, useState} from "react";
 import * as Location from "expo-location";
 import MapView, {Marker} from "react-native-maps";
 import * as CRUD from "@/app/CRUD/firebaseLayer";
-import {styles} from "@/app/components/styleSheet";
+import {colours, styles} from "@/app/components/styleSheet";
 import Context from "@/app/essentials/contextProvider";
-import {string} from "@expo/env";
+import {useTapGesture, GestureDetector, GestureHandlerRootView} from "react-native-gesture-handler";
+import Animated, {
+    useAnimatedStyle,
+    useSharedValue,
+    withSequence,
+    withSpring,
+} from "react-native-reanimated";
+
 
 export default function Map(dataProp: any) {
-    const userId = useContext(Context)
+    const {userId} = useContext(Context)
     const markers = dataProp.markers
     const mapRef = useRef<MapView>(null)
-    let showUserPos  : boolean= true
+    let showUserPos: boolean = true
     if (dataProp.showUserPos === false) showUserPos = false
     const [region, setRegion] = useState({
         latitude: 55,
@@ -87,7 +94,7 @@ export default function Map(dataProp: any) {
 
     }
 
-    async function deleteCurrentMarker(){
+    async function deleteCurrentMarker() {
         await CRUD.deleteDocument(currentMarker, "Markers")
         if (currentMarker?.observation?.photo) {
             await CRUD.deletePhoto(currentMarker?.observation?.photo)
@@ -95,39 +102,77 @@ export default function Map(dataProp: any) {
         setCurrentMarker(null)
         setModalPhoto(null)
     }
-    return <View>
-        <MapView style={dataProp.style} provider="google" ref={mapRef}
+
+    async function saveToAccount() {
+
+        if (userId) {
+            await CRUD.setDocument(currentMarker, userId)
+            alert("saved to your collection")
+        } else Alert.alert("log in to save")
+    }
+
+    const photoScale = useSharedValue(1)
+    const photoStyle = useAnimatedStyle(() => ({
+        transform: [{scale: photoScale.value}]
+    }))
+
+    const doubleTap = useTapGesture({
+        numberOfTaps: 2,
+        runOnJS: true,
+        onActivate: () => {
+            if (userId) {
+                photoScale.value = withSequence(withSpring(1.2), withSpring(1))
+                saveToAccount()
+            }
+        }
+    })
+    return <View style={dataProp.style}>
+        <MapView style={{flex: 1}} provider="google" ref={mapRef}
                  initialRegion={region}
         >
             {markers.map((m: any) => buildMarker(m)
             )}
-            {(userMarker && showUserPos) && <Marker key={userMarker.id} pinColor={"purple"} identifier={userMarker.id}
-                                   coordinate={{latitude: userMarker.latitude, longitude: userMarker.longitude}}/>}
+            {(userMarker && showUserPos) &&
+                <Marker key={userMarker.id}
+                        pinColor={"purple"}
+                        identifier={userMarker.id}
+                        coordinate={{
+                            latitude: userMarker.latitude,
+                            longitude: userMarker.longitude
+                        }}/>}
         </MapView>
         <Modal
             visible={modalPhoto !== null}
             transparent
             animationType="fade"
             onRequestClose={() => closeModal()}
-        >
-            <View style={styles.fullScreenView}>
 
-                {modalPhoto && (
-                    <Image
-                        source={{uri: modalPhoto}}
-                        style={{width: 280, height: 280, borderRadius: 8}}
-                        resizeMode="cover"
-                    />
-                )}
-                <Text style={styles.title}>{currentObservation?.title}</Text>
-                <Text style={styles.title}>{currentObservation?.speciesId}</Text>
-                <Text>{currentObservation?.description}</Text>
-                {currentObservation?.creatorId && <Text>{currentObservation.creatorId}</Text>}
-                {(currentObservation?.creatorId === userId && userId != null)  && <Button color={"red"} title={"Delete observation"} onPress={deleteCurrentMarker}></Button>}
-                <View style={{marginTop: 12}}>
-                    <Button title="luk" onPress={() => closeModal()}/>
-                </View>
-            </View>
+        >
+            <GestureHandlerRootView>
+                <Pressable style={styles.backdrop} onPress={closeModal}>
+                    <Pressable style={styles.smallModal} onPress={() => {}}>
+
+                    {modalPhoto && (
+                        <GestureDetector gesture={doubleTap}>
+                            <Animated.Image
+
+                                source={{uri: modalPhoto}}
+                                style={[{width: 280, height: 280, borderRadius: 8}, photoStyle]}
+                            />
+                        </GestureDetector>
+                    )}
+                    <Text style={styles.title}>{currentObservation?.title}</Text>
+                    <Text style={styles.title}>{currentObservation?.speciesId}</Text>
+                    <Text>{currentObservation?.description}</Text>
+                    {currentObservation?.creatorId && <Text>{currentObservation.creatorId}</Text>}
+                    {(currentObservation?.creatorId === userId && userId != null) &&
+                        <Button color={colours.betterRed} title={"Delete observation"} onPress={deleteCurrentMarker}></Button>}
+                    <View style={{marginTop: 12}}>
+                        <Button title="luk" onPress={() => closeModal()}/>
+                    </View>
+                    </Pressable>
+                </Pressable>
+            </GestureHandlerRootView>
         </Modal>
     </View>
 }

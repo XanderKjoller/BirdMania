@@ -1,4 +1,4 @@
-import {View, Text, FlatList, Pressable, Image, Alert, Modal} from "react-native";
+import {View, Text, Pressable, Image, Modal} from "react-native";
 import {styles} from "@/app/components/styleSheet";
 import {useCollection} from "react-firebase-hooks/firestore";
 import {collection} from "firebase/firestore";
@@ -6,6 +6,7 @@ import {database} from "@/app/essentials/firebaseInit";
 import {MarkerData, Species} from "../CRUD/referenceObjects";
 import {useEffect, useState} from "react";
 import Map from "@/app/components/mapModule" ;
+import {SpeciesFlatListGrid} from "@/app/components/speciesFlatListGrid";
 
 export default function SpeciesOverview() {
     const [speciesDB] = useCollection(collection(database, "Species"))
@@ -35,29 +36,23 @@ export default function SpeciesOverview() {
 
     return (
         <View style={styles.birdOverview}>
-            <Text>this is the species page</Text>
-            <FlatList
-                data={species}
-                keyExtractor={item => item.id}
-                renderItem={({item}: any) =>
-                    <View>
-                        <Pressable onPress={() => toDetails(item)}>
+            <SpeciesFlatListGrid species={species} function={toDetails} topper={"Press for detailed View"} />
 
-                            {item.photo && <Image source={{uri: item.photo}} style={{width: 100, height: 100}}/>}
-                            <Text>{item.title}</Text>
-                        </Pressable>
-                    </View>
-                }
-            />
-
-            <Modal visible={(selectedSpecies !== null)} onRequestClose={() => setSelectedSpecies(null)}>
-                <View style={styles.fullScreenView}>
-                    <Text style={styles.title} >{selectedSpecies?.title}</Text>
+            <Modal visible={(selectedSpecies !== null)} onRequestClose={() => setSelectedSpecies(null)}
+                   transparent
+                   animationType="fade"
+                   style={{flex: 1}}
+            >
+                <View style={styles.container}>
                     {photo ? <Image source={{uri: photo}} style={styles.previewImage}/> : null}
-                    <Text>{selectedSpecies?.description}</Text>
-                    <Map markers={findMarkersForSpecies()} style={styles.littleMap}/>
+                    <Text style={styles.title} >{selectedSpecies?.title}</Text>
+                    <Text style={{marginBottom: 20 }}>{selectedSpecies?.description}</Text>
+                    <Text style={styles.title}>Here's a map of all {selectedSpecies?.title} sightings</Text>
+                    <Map markers={findMarkersForSpecies()} style={styles.fullMap}/>
                 </View>
-
+                <Pressable style={styles.stretchButtonButRed} onPress={() =>setSelectedSpecies(null)} >
+                    <Text style={styles.buttonText}>Go back</Text>
+                </Pressable>
             </Modal>
         </View>
     )
