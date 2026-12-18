@@ -1,6 +1,6 @@
 import {View, Text, Button, Alert, Modal, Image, TextInput, Pressable} from "react-native";
 import {colours, styles} from "@/app/components/styleSheet";
-import Map from "@/app/components/mapModule" ;
+import Map from "@/app/components/mapComponent" ;
 import * as CRUD from "@/app/CRUD/firebaseLayer";
 import * as Location from "expo-location";
 import {MarkerData, Observation} from "@/app/CRUD/referenceObjects";

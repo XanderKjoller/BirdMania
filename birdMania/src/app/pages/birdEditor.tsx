@@ -3,6 +3,7 @@ import {colours, styles} from "../components/styleSheet";
 import {useState} from "react";
 import {Species} from "@/app/CRUD/referenceObjects";
 import {updateDocument, uploadImage, deleteDocument, deletePhoto} from "@/app/CRUD/firebaseLayer";
+import * as ImagePicker from "expo-image-picker";
 
 
 export function BirdEditorPage({navigation, route}: any) {
@@ -30,9 +31,17 @@ export function BirdEditorPage({navigation, route}: any) {
         navigation.goBack()
     }
 
+    async function getGalleryImage() {
+        let result = await ImagePicker.launchImageLibraryAsync({
+            allowsEditing: true, quality: 0.3,
+        });
+        setTempImage(result.canceled ? null : result.assets[0].uri)
+    }
+
     return (
                 <View style={styles.birdEditor}>
                     {tempImage && <Image style={styles.previewImage} source={{uri: tempImage}}/>}
+                    <Button title={"change photo"} onPress={getGalleryImage}></Button>
                     <TextInput value={tempTitle} style={styles.textInput}
                                onChangeText={contents => setTempTitle(contents)}></TextInput>
                     <TextInput value={tempDesc} style={styles.textInput}

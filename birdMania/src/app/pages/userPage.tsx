@@ -7,7 +7,7 @@ import {useContext, useState} from "react";
 import Context from "@/app/essentials/contextProvider";
 import {useMarkers, userMarkers} from "@/app/CRUD/collections";
 import {MarkerData} from "@/app/CRUD/referenceObjects";
-import Map from "@/app/components/mapModule" ;
+import Map from "@/app/components/mapComponent" ;
 
 
 export default function UserPage() {

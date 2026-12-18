@@ -5,7 +5,7 @@ import {collection} from "firebase/firestore";
 import {database} from "@/app/essentials/firebaseInit";
 import {MarkerData, Species} from "../CRUD/referenceObjects";
 import {useEffect, useState} from "react";
-import Map from "@/app/components/mapModule" ;
+import Map from "@/app/components/mapComponent" ;
 import {SpeciesFlatListGrid} from "@/app/components/speciesFlatListGrid";
 import {useMarkers, useSpecies} from "@/app/CRUD/collections";
 
