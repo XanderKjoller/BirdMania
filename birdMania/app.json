@@ -12,9 +12,6 @@
     },
     "android": {
       "config": {
-        "googleMaps": {
-          "apiKey": "AIzaSyBo-KcT4SxgXXLE5tyzgKB-iHEbxgqLtWE"
-        }
       },
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
