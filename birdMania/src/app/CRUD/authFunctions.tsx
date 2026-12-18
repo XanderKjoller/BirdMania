@@ -6,7 +6,7 @@ import {signOut} from 'firebase/auth'
 async function login(email : string, password: string)
 {
     try {
-        const userCred = await signInWithEmailAndPassword(auth, email, password)
+        await signInWithEmailAndPassword(auth, email, password)
 
     }catch (error){
         alert("somethin went probably a wrong password or email")

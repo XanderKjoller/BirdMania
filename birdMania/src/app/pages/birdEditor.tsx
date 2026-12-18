@@ -2,7 +2,7 @@ import {Button, TextInput, View, Image} from "react-native";
 import {colours, styles} from "../components/styleSheet";
 import {useState} from "react";
 import {Species} from "@/app/CRUD/referenceObjects";
-import {updateDocument, uploadImage, deleteDocument, deletePhoto} from "@/app/CRUD/firebaseLayer";
+import {updateDocument, uploadImage, deleteDocument, deletePhoto} from "@/app/CRUD/fireBaseLayer";
 import * as ImagePicker from "expo-image-picker";
 
 

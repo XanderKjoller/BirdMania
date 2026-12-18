@@ -2,9 +2,8 @@ import {Alert, Button, Image, Modal, Pressable, Text, TextInput, View} from "rea
 import {colours, styles} from "@/app/components/styleSheet";
 import {useState} from "react";
 import {Species} from "../CRUD/referenceObjects";
-import {uploadImage} from "@/app/CRUD/firebaseLayer";
 import * as ImagePicker from "expo-image-picker";
-import * as CRUD from "@/app/CRUD/firebaseLayer";
+import * as CRUD from "@/app/CRUD/fireBaseLayer";
 import {useSpecies} from "@/app/CRUD/collections"
 import {SpeciesFlatListGrid} from "@/app/components/speciesFlatListGrid";
 
@@ -36,7 +35,7 @@ export function CreateRemovePage({navigation}: any) {
     async function addFromTemp() {
         const title = tempTitle
         const description = tempDesc
-        const photo = await uploadImage(tempImage, String(Date.now()) + ".jpg")
+        const photo = await CRUD.uploadImage(tempImage, String(Date.now()) + ".jpg")
         closeAllModal()
         const newSpecies: Species = {title, description, photo}
         await CRUD.addDocument(newSpecies, "Species")

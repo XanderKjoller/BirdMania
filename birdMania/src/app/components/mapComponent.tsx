@@ -3,7 +3,7 @@ import {MarkerData, Observation} from "@/app/CRUD/referenceObjects";
 import {useContext, useEffect, useRef, useState} from "react";
 import * as Location from "expo-location";
 import MapView, {Marker} from "react-native-maps";
-import * as CRUD from "@/app/CRUD/firebaseLayer";
+import * as CRUD from "@/app/CRUD/fireBaseLayer";
 import {colours, styles} from "@/app/components/styleSheet";
 import Context from "@/app/essentials/contextProvider";
 import {useTapGesture, GestureDetector, GestureHandlerRootView} from "react-native-gesture-handler";
