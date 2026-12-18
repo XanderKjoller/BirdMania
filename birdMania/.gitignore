@@ -1,6 +1,6 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
-src/app/essentials/firebaseInit.tsx
+# src/app/essentials/firebaseInit.tsx
 
 # dependencies
 node_modules/
