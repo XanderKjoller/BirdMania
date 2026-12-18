@@ -7,7 +7,6 @@ async function login(email : string, password: string)
 {
     try {
         const userCred = await signInWithEmailAndPassword(auth, email, password)
-        console.log("logged in" + userCred.user.uid)
 
     }catch (error){
         alert("somethin went probably a wrong password or email")

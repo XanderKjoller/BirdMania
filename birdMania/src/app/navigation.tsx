@@ -14,7 +14,6 @@ const Stack = createNativeStackNavigator();
 
 function Tabs() {
     const {adminStatus} = useContext(Context)
-    console.log(adminStatus)
     return (<Tab.Navigator screenOptions={{
     }}   >
         <Tab.Screen name={"frontPage"} component={FrontPage} options={{ headerShown: false}}></Tab.Screen>

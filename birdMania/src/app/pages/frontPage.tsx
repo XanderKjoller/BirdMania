@@ -12,6 +12,7 @@ import {SpeciesFlatListGrid} from "@/app/components/speciesFlatListGrid";
 
 export default function FrontPage() {
     const {userId} = useContext(Context)
+    const {userEmail} = useContext(Context)
     const species = useSpecies()
     const markers = useMarkers()
     let [modalVisible, setModalVisible] = useState(false)
@@ -33,6 +34,7 @@ export default function FrontPage() {
             id,
             title: tempTitle,
             creatorId: userId,
+            creatorEmail: userEmail,
             description: tempDesc,
             photo: await CRUD.uploadImage(tempPhoto, `${id}.jpg`),
             speciesId: tempSpeciesTitle,
@@ -90,7 +92,6 @@ export default function FrontPage() {
 
     function setChosenSpecies(item: any) {
         setTempSpeciesTitle(item.title)
-        console.log(item.title)
         setSpeciesPickerModal(false)
     }
 
@@ -131,7 +132,7 @@ export default function FrontPage() {
                                    onChangeText={contents => setTempDesc(contents)}></TextInput>
 
                         <Button color={colours.button} onPress={() => setSpeciesPickerModal(true)} title={"Species: " + tempSpeciesTitle}></Button>
-                        {(tempDesc.length > 0 && tempTitle.length) &&
+                        {(tempDesc.length > 0 && tempTitle.length > 0 && tempSpeciesTitle) &&
                             <Button title={"save observation"} onPress={addMarker}></Button>}
 
                 </Pressable>

@@ -67,6 +67,22 @@ export default function Map(dataProp: any) {
 
     }, []);
 
+    function timeSince(timestamp: number | undefined): string {
+        if (!timestamp) return ""
+        const seconds = Math.floor((Date.now() - timestamp) / 1000)
+
+        if (seconds < 60) return "just now"
+        const minutes = Math.floor(seconds / 60)
+        if (minutes < 60) return `${minutes} min ago`
+        const hours = Math.floor(minutes / 60)
+        if (hours < 24) return `${hours} h ago`
+        const days = Math.floor(hours / 24)
+        if (days < 30) return `${days} d ago`
+        const months = Math.floor(days / 30)
+        if (months < 12) return `${months} mo ago`
+        return `${Math.floor(months / 12)} y ago`
+    }
+
 
     function showPictureModal(marker: any) {
         setCurrentObservation(marker.observation)
@@ -164,7 +180,8 @@ export default function Map(dataProp: any) {
                     <Text style={styles.title}>{currentObservation?.title}</Text>
                     <Text style={styles.title}>{currentObservation?.speciesId}</Text>
                     <Text>{currentObservation?.description}</Text>
-                    {currentObservation?.creatorId && <Text>{currentObservation.creatorId}</Text>}
+                    <Text>{timeSince(currentObservation?.uploadDate)}</Text>
+                    {currentObservation?.creatorEmail && <Text>{currentObservation.creatorEmail}</Text>}
                     {(currentObservation?.creatorId === userId && userId != null) &&
                         <Button color={colours.betterRed} title={"Delete observation"} onPress={deleteCurrentMarker}></Button>}
                     <View style={{marginTop: 12}}>

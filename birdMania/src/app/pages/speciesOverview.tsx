@@ -7,15 +7,13 @@ import {MarkerData, Species} from "../CRUD/referenceObjects";
 import {useEffect, useState} from "react";
 import Map from "@/app/components/mapModule" ;
 import {SpeciesFlatListGrid} from "@/app/components/speciesFlatListGrid";
+import {useMarkers, useSpecies} from "@/app/CRUD/collections";
 
 export default function SpeciesOverview() {
-    const [speciesDB] = useCollection(collection(database, "Species"))
-    const species = speciesDB?.docs.map(d => ({...d.data(), id: d.id})) ?? []
+    const species = useSpecies()
     const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null)
     const [photo, setPhoto] = useState<string | null>(null)
-
-    const [markerDB] = useCollection(collection(database, "Markers"))
-    const markers = markerDB?.docs.map(d => ({...d.data(), id: d.id})) ?? []
+    const markers = useMarkers()
 
     function toDetails(species: Species)
     {
@@ -24,7 +22,6 @@ export default function SpeciesOverview() {
     }
 
     useEffect(() => {
-        console.log(markers)
     }, []);
 
     function findMarkersForSpecies()
